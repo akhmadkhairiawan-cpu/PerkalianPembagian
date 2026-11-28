@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MPI Perkalian dan Pembagian – Kelas 3 SD</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font-family:"Nunito","Trebuchet MS",Arial,sans-serif;background:linear-gradient(135deg,#5ec8f2,#8f7cf0 60%,#f58fc0);color:#26324d;font-size:clamp(14px,min(2.4vh,2.1vw),26px)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#top{display:flex;gap:6px;padding:6px 10px;align-items:center;flex:none}
+#top b{flex:1;color:#fff;font-size:.85em;text-shadow:0 2px 0 #0003}
+.ib{width:2.4em;height:2.4em;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #0002;font-size:.9em;cursor:pointer}
+#main{flex:1;min-height:0;position:relative;display:flex;justify-content:center;padding:0 3.2em 10px}
+.nv{position:absolute;top:50%;transform:translateY(-50%);width:2.6em;height:3.4em;border:0;border-radius:16px;background:#ffd23f;box-shadow:0 5px 0 #c9a000;font-size:1.2em;cursor:pointer;z-index:3}
+.nv:disabled{opacity:.25;cursor:default}
+#pb{left:.3em}#nb{right:.3em}
+#card{width:100%;max-width:1300px;height:100%;background:#fff;border-radius:28px;box-shadow:0 12px 30px #0003;padding:1em 1.3em;overflow:hidden auto;animation:fi .4s}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}}
+.c{display:flex;flex-direction:column;gap:.5em;min-height:100%}
+h1{font-size:2.2em;color:#5b45d6}h2{font-size:1.5em;color:#5b45d6}h3{font-size:1.05em;color:#e0661a}
+.hero{font-size:5em;animation:bn 2s infinite}@keyframes bn{50%{transform:translateY(-12px) rotate(5deg)}}
+.inf{background:#eef6ff;border-left:6px solid #4aa8ff;border-radius:14px;padding:.6em .9em;line-height:1.45}
+.bt,.bt2{border:0;border-radius:18px;padding:.6em 1.2em;font:inherit;font-weight:800;color:#fff;background:#2fbf71;box-shadow:0 5px 0 #1d8a50;cursor:pointer;align-self:center}
+.bt2{background:#ff8a3d;box-shadow:0 4px 0 #c45f1b;padding:.3em .8em;margin:.3em 0}
+.bt:active{transform:translateY(3px)}.row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6em;flex:1}
+.cd{background:#f6f3ff;border-radius:18px;padding:.5em;text-align:center;box-shadow:0 4px 0 #0001;display:flex;flex-direction:column;gap:.2em;justify-content:center}
+.cd .e{font-size:1.8em}.cd small{font-weight:700}.cd .row button{border:0;border-radius:10px;padding:.25em .5em;background:#5b45d6;color:#fff;font:inherit;font-size:.75em;cursor:pointer}
+.bar{height:.9em;background:#e5e7f2;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2fbf71,#ffd23f);transition:width .4s}
+.q{font-size:1.25em;font-weight:800}
+.op{display:block;width:100%;text-align:left;border:3px solid #d8defa;background:#fff;border-radius:16px;padding:.5em .9em;margin:.25em 0;font:inherit;font-weight:700;cursor:pointer}
+.op:hover{border-color:#8f7cf0}.sel{background:#e7e0ff;border-color:#5b45d6}.ok{background:#d9f7e5;border-color:#2fbf71}.bad{background:#ffe2e2;border-color:#ef5a5a}
+.dots{display:flex;gap:4px;flex-wrap:wrap}.dot{width:1.7em;height:1.7em;border-radius:50%;background:#e5e7f2;font-size:.75em;display:grid;place-items:center;cursor:pointer;font-weight:800}
+.dot.dn{background:#bfe9d0}.dot.cur{outline:3px solid #5b45d6}.dot.ok{background:#2fbf71;color:#fff}.dot.bad{background:#ef5a5a;color:#fff}
+.in,select{font:inherit;padding:.4em .6em;border:3px solid #d8defa;border-radius:12px;max-width:100%}
+.mr{display:flex;gap:.6em;align-items:center;margin:.25em 0;flex-wrap:wrap}.mr span{flex:1;min-width:9em}
+.sm{font-size:.85em;opacity:.85}.cf{position:fixed;top:-2em;font-size:1.6em;animation:fl 3s linear forwards;z-index:9}@keyframes fl{to{transform:translateY(110vh) rotate(360deg)}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}#main{padding:0 2.4em 8px}.nv{width:2em}}
+</style></head><body>
+<div id="app">
+<div id="top"><b id="ttl"></b>
+<button class="ib" title="Beranda" onclick="go('land')">🏠</button>
+<button class="ib" title="Menu Materi / Kembali ke Dashboard" onclick="go('dash')">📚</button>
+<button class="ib" title="Layar Penuh" onclick="fs()">⛶</button>
+<button class="ib" id="snd" title="Suara ON/OFF" onclick="S.mute=!S.mute;save();snd()">🔊</button>
+<button class="ib" title="Reset Nilai" onclick="rst()">♻️</button></div>
+<div id="main"><button class="nv" id="pb" title="Sebelumnya" onclick="NAV.p&&NAV.p()">◀</button><div id="card"></div><button class="nv" id="nb" title="Berikutnya" onclick="NAV.n&&NAV.n()">▶</button></div>
+</div>
+<script>
+const SUB=[
+{n:"Mengenal Perkalian",i:"🍎",g:"Menjelaskan perkalian sebagai penjumlahan berulang, menulis bentuk perkalian dari kelompok sama banyak, dan memakai tanda ×.",m:"Di kelas ada 4 meja. Tiap meja dipakai 3 siswa. Daripada menghitung satu per satu, kita hitung 3 + 3 + 3 + 3. Cara singkatnya: 4 × 3!",
+c:["Perkalian adalah cara singkat menjumlahkan bilangan yang sama secara berulang. 3 + 3 + 3 + 3 = 12 ditulis 4 × 3 = 12: ada 4 kelompok, tiap kelompok berisi 3 benda.","Tanda × dibaca “kali”. Hasil perkalian disebut hasil kali. Pada 4 × 3 = 12, hasil kalinya 12.","Bedakan banyak kelompok dan isi tiap kelompok. 5 kantong berisi 2 kelereng → 5 × 2 = 10."],
+e:"3 piring, tiap piring 4 pisang → 3 × 4 = 12 pisang. 5 baris kursi, tiap baris 6 kursi → 5 × 6 = 30 kursi.",s:["Ada 4 kotak pensil. Setiap kotak berisi 5 pensil. Berapa jumlah pensil?","5 + 5 + 5 + 5 = 20, atau 4 × 5 = 20. Jadi, jumlahnya 20 pensil."],
+k:"Perkalian dapat ditukar urutannya tanpa mengubah hasil: 3 × 4 = 4 × 3 = 12.",a:"Ambil 12 benda kecil, susun menjadi 3 kelompok sama banyak, lalu tulis penjumlahan berulang dan bentuk perkaliannya.",r:"Perkalian = penjumlahan berulang • tanda × • hasilnya disebut hasil kali.",
+mc:["3 + 3 + 3 + 3 dapat ditulis ....|3 × 3|4 × 3|4 × 4|3 × 4|1","Ada 5 kelompok, setiap kelompok berisi 2 benda. Bentuk perkaliannya ....|5 × 2|5 + 2|2 × 2|5 × 5|0","Tanda yang digunakan untuk perkalian adalah ....|+|−|×|:|2","4 × 3 sama dengan ....|7|10|12|14|2","Hasil dari 2 × 6 adalah ....|8|10|12|14|2"],
+mt:"2 + 2 + 2=6;4 kelompok berisi 3=12;5 × 2=10;3 × 5=15;2 × 8=16",
+tf:["Perkalian dapat menjadi cara singkat penjumlahan berulang.|1","Tanda perkalian adalah :.|0","3 × 4 sama dengan 12.|1","4 kelompok berisi 2 dapat ditulis 4 × 2.|1","Perkalian hanya dapat dilakukan dengan bilangan yang berbeda.|0"],
+fl:["Tuliskan bentuk perkalian dari 5 + 5 + 5.|5×3~3×5","Hitung 4 × 6.|24","Ada 3 kantong, setiap kantong berisi 4 kelereng. Berapa semuanya?|12~12kelereng","Apa nama hasil dari perkalian?|hasilkali","Tuliskan penjumlahan berulang dari 3 × 2.|2+2+2"]},
+{n:"Fakta Perkalian & Strategi",i:"🔢",g:"Menggunakan fakta perkalian sederhana, sifat pertukaran, serta perkalian 0, 1, 2, 5, dan 10.",m:"5 baris ubin, tiap baris 10 ubin. Dengan mengingat fakta perkalian, kita langsung tahu 5 × 10 = 50.",
+c:["Perkalian dengan 0 selalu 0 (7 × 0 = 0). Perkalian dengan 1 hasilnya bilangan itu sendiri (8 × 1 = 8).","Perkalian dengan 2 berarti menggandakan: 2 × 7 = 7 + 7 = 14. Perkalian dengan 5 menghasilkan kelipatan 5: 5, 10, 15, 20, ...","Perkalian dengan 10: tambahkan angka 0 di belakang. 6 × 10 = 60. Urutan juga boleh ditukar: 3 × 5 = 5 × 3."],
+e:"10 jari pada dua tangan: 2 × 5 = 10. Lima hari sekolah, 4 kegiatan membaca tiap hari: 5 × 4 = 20 kegiatan.",s:["Hitung 5 × 8.","5 × 8 = 8 × 5, maka 5 + 5 + 5 + 5 + 5 + 5 + 5 + 5 = 40. Jadi, 5 × 8 = 40."],
+k:"Kelipatan 5 selalu berakhir dengan angka 0 atau 5: 15, 20, 25, 30, 35.",a:"Tulis kelipatan 2 sampai 20 dan kelipatan 5 sampai 50. Buat kartu fakta perkalian 1 sampai 10, lalu pasangkan soal dengan hasilnya.",r:"×0 = 0 • ×1 = bilangan itu sendiri • ×2 = menggandakan • kelipatan 5 berakhir 0 atau 5 • urutan boleh ditukar.",
+mc:["8 × 1 = ....|0|1|8|9|2","7 × 0 = ....|0|1|7|70|0","5 × 6 = ....|25|30|35|40|1","Kelipatan 5 yang benar adalah ....|12, 17, 22|10, 15, 20|5, 11, 16|4, 9, 14|1","3 × 4 memiliki hasil yang sama dengan ....|3 × 3|4 × 3|4 × 4|3 + 4|1"],
+mt:"2 × 7=14;5 × 5=25;10 × 4=40;3 × 6=18;8 × 0=0",
+tf:["Bilangan apa pun dikalikan 0 hasilnya 0.|1","9 × 1 = 9.|1","Kelipatan 5 selalu berakhir dengan angka 2 atau 7.|0","4 × 5 sama dengan 5 × 4.|1","6 × 10 = 60.|1"],
+fl:["Hitung 2 × 9.|18","Hitung 5 × 7.|35","Hitung 10 × 8.|80","Tuliskan dua kelipatan 5 setelah 15.|20,25~20dan25","Berapa hasil 1 × 36?|36"]},
+{n:"Perkalian Tanpa Menyimpan",i:"🧩",g:"Mengalikan bilangan dua angka dengan satu angka tanpa menyimpan, menguraikan menjadi puluhan dan satuan, dan menulis perkalian bersusun.",m:"Toko menyiapkan 3 paket hadiah, tiap paket 12 pensil. Jumlah pensil = 3 × 12.",
+c:["Uraikan bilangan dua angka menjadi puluhan dan satuan: 12 = 10 + 2.","3 × 12: 3 × 10 = 30 dan 3 × 2 = 6. Jumlahkan 30 + 6 = 36.","Cara bersusun: kalikan satuan dulu, lalu puluhan, dan tulis sesuai nilai tempat. 2 × 23: 2 × 3 = 6 dan 2 × 20 = 40, hasilnya 46."],
+e:"4 kotak, tiap kotak 12 krayon: 4 × 12 = 48. 3 rak, tiap rak 21 buku: 3 × 21 = 63 buku.",s:["Hitung 3 × 21.","21 = 20 + 1. 3 × 20 = 60 dan 3 × 1 = 3. Jumlahkan 60 + 3 = 63."],
+k:"Menguraikan bilangan membantu kita paham mengapa perkalian bersusun bisa bekerja.",a:"Bentuk bilangan 12, 21, 23 dengan kartu angka. Hitung 3 × 12 dengan cara uraian, lalu bandingkan dengan cara bersusun.",r:"Uraikan jadi puluhan dan satuan • kalikan tiap bagian • jumlahkan • perhatikan nilai tempat.",
+mc:["3 × 12 = ....|26|36|39|42|1","2 × 23 = ....|36|42|46|48|2","4 × 21 = ....|64|74|84|94|2","3 × 31 = ....|83|93|96|103|1","2 × 42 = ....|74|82|84|86|2"],
+mt:"2 × 12=24;3 × 21=63;4 × 12=48;2 × 31=62;3 × 22=66",
+tf:["3 × 12 dapat dihitung dengan 3 × 10 ditambah 3 × 2.|1","2 × 23 = 46.|1","Perkalian bersusun tidak perlu memperhatikan nilai tempat.|0","4 × 21 = 84.|1","Bilangan 32 dapat diuraikan menjadi 30 + 2.|1"],
+fl:["Hitung 2 × 14.|28","Hitung 3 × 21.|63","Uraikan 46 menjadi puluhan dan satuan.|40+6~6+40","Hitung 4 × 22.|88","Hitung 2 × 32.|64"]},
+{n:"Perkalian dengan Menyimpan",i:"🎒",g:"Menjelaskan kapan teknik menyimpan dipakai, mengalikan dua angka dengan satu angka memakai menyimpan, dan memeriksa hasil.",m:"4 kantong, tiap kantong 18 kelereng. Pada 4 × 18, 4 × 8 = 32, jadi ada puluhan yang perlu disimpan!",
+c:["Menyimpan dipakai jika hasil perkalian satu nilai tempat 10 atau lebih: tulis satuannya, simpan puluhannya.","4 × 18: satuan 4 × 8 = 32, tulis 2 simpan 3. Puluhan 4 × 1 = 4, ditambah 3 = 7 puluhan. Hasil 72.","3 × 27: 3 × 7 = 21, tulis 1 simpan 2. 3 × 2 = 6, ditambah 2 = 8 puluhan. Hasil 81."],
+e:"4 kantong berisi 18 kelereng: 4 × 18 = 72. 3 kotak berisi 26 pensil: 3 × 26 = 78.",s:["Hitung 5 × 16.","5 × 6 = 30, tulis 0 simpan 3. 5 × 1 = 5, ditambah 3 = 8 puluhan. Jadi, 5 × 16 = 80."],
+k:"Angka simpanan tidak boleh dilupakan. Salah sedikit saja, hasil akhir bisa berubah!",a:"Kerjakan 4 × 16 dengan gambar kelompok. Tulis langkah 3 × 28 dan lingkari angka simpanan. Perkirakan 4 × 19 dengan 4 × 20.",r:"Simpan puluhan jika hasil satuan ≥ 10 • tambahkan simpanan ke langkah berikutnya • periksa apakah hasilnya masuk akal.",
+mc:["4 × 18 = ....|62|72|82|92|1","3 × 27 = ....|71|81|91|101|1","5 × 16 = ....|70|75|80|85|2","4 × 26 = ....|94|104|114|124|1","3 × 38 = ....|104|114|124|134|1"],
+mt:"2 × 18=36;3 × 28=84;4 × 19=76;5 × 17=85;6 × 14=84",
+tf:["Pada 4 × 18, 4 × 8 = 32 sehingga 3 puluhan disimpan.|1","3 × 27 = 81.|1","Angka simpanan pada perkalian boleh diabaikan.|0","5 × 16 = 80.|1","Teknik menyimpan dapat diperlukan saat mengalikan satuan.|1"],
+fl:["Hitung 4 × 17.|68","Hitung 3 × 29.|87","Hitung 5 × 18.|90","Hitung 6 × 16.|96~104","Mengapa pada 4 × 18 kita menyimpan 3 puluhan?|*32"]},
+{n:"Mengenal Pembagian",i:"🍊",g:"Menjelaskan pembagian sebagai membagi sama banyak, memakai tanda bagi (:), dan menghubungkan pembagian dengan perkalian.",m:"12 jeruk dibagi sama banyak kepada 3 anak. Tiap anak dapat berapa? Membagi sama banyak disebut pembagian.",
+c:["Pembagian adalah membagi suatu jumlah menjadi kelompok sama banyak. 12 : 3 = 4 berarti 12 benda dibagi 3 kelompok, tiap kelompok 4 benda.","Tanda pembagian adalah “:”. Hasilnya disebut hasil bagi. Bisa diperagakan dengan membagi satu per satu atau pengurangan berulang.","Pembagian berhubungan dengan perkalian: jika 3 × 4 = 12, maka 12 : 3 = 4 dan 12 : 4 = 3."],
+e:"12 kue dibagi 4 anak: 12 : 4 = 3. 20 pensil ke 5 kotak sama banyak: 20 : 5 = 4.",s:["18 bola dimasukkan ke 3 keranjang sama banyak. Berapa bola tiap keranjang?","Bagi 18 menjadi 3 kelompok, tiap kelompok 6 bola. Jadi, 18 : 3 = 6."],
+k:"Pembagian adalah kebalikan perkalian, jadi perkalian bisa dipakai untuk memeriksa hasil pembagian.",a:"Ambil 15 benda, bagi sama banyak ke 3 kelompok. Gambar 12 lingkaran dan kelompokkan menjadi 4 kelompok sama banyak.",r:"Pembagian = membagi sama banyak • tanda “:” • hasilnya hasil bagi • diperiksa dengan perkalian.",
+mc:["12 : 3 = ....|3|4|5|6|1","Tanda pembagian adalah ....|+|−|×|:|3","20 benda dibagi kepada 5 anak sama banyak. Setiap anak mendapat ....|2|3|4|5|2","Pembagian merupakan kebalikan dari ....|Penjumlahan|Pengurangan|Perkalian|Pengukuran|2","18 : 2 = ....|7|8|9|10|2"],
+mt:"12 : 2=6;15 : 3=5;20 : 4=5;24 : 6=4;30 : 5=6",
+tf:["Pembagian dapat berarti membagi sama banyak.|1","Tanda pembagian adalah ×.|0","12 : 3 = 4.|1","Pembagian berhubungan dengan perkalian.|1","Dalam pembagian sama banyak, setiap kelompok memiliki jumlah berbeda.|0"],
+fl:["Hitung 16 : 4.|4","Hitung 21 : 3.|7","Ada 20 permen dibagi kepada 4 anak. Setiap anak mendapat berapa?|5~5permen","Apa nama hasil dari pembagian?|hasilbagi","Tuliskan operasi pembagian dari 3 kelompok yang masing-masing berisi 5 benda.|15:3=5"]},
+{n:"Pembagian Tanpa & dengan Sisa",i:"🍰",g:"Membedakan pembagian habis dan bersisa, menentukan hasil bagi dan sisa, serta menafsirkan sisa dalam cerita.",m:"14 kue dibagi sama banyak kepada 4 anak: tiap anak 3 kue, tersisa 2 kue. Bandingkan dengan 12 kue yang habis dibagi!",
+c:["Tanpa sisa: semua benda terbagi habis. 20 : 5 = 4, sisanya 0.","Dengan sisa: ada benda yang tidak bisa dibagi lagi. 14 : 4 = 3 sisa 2. Sisa harus lebih kecil daripada pembagi.","Periksa: bilangan yang dibagi = (pembagi × hasil bagi) + sisa. Contoh 14 = (4 × 3) + 2."],
+e:"12 jeruk ke 3 anak: 4 jeruk, sisa 0. 17 kelereng ke 5 kantong: 3 kelereng tiap kantong, sisa 2.",s:["Bagikan 23 pensil ke 4 kelompok sama banyak. Berapa isi tiap kelompok dan sisanya?","4 × 5 = 20, sisa 23 − 20 = 3. Jadi, 23 : 4 = 5 sisa 3."],
+k:"Sisa tidak boleh sama dengan atau lebih besar dari pembagi. Kalau masih sama besar, bagi lagi satu kali!",a:"Bagikan 17 benda ke 3 kelompok, catat isi tiap kelompok dan sisanya. Bandingkan dengan 20 benda ke 4 kelompok.",r:"Tanpa sisa → sisa 0 • sisa selalu lebih kecil dari pembagi • periksa: pembagi × hasil bagi + sisa.",
+mc:["14 : 4 = .... sisa ....|2 sisa 3|3 sisa 2|4 sisa 2|3 sisa 3|1","20 : 5 memiliki sisa ....|0|1|2|5|0","17 : 5 = .... sisa ....|2 sisa 7|3 sisa 2|4 sisa 1|3 sisa 3|1","Dalam 23 : 4 = 5 sisa 3, angka 3 menunjukkan ....|Pembagi|Hasil bagi|Sisa|Bilangan yang dibagi|2","Sisa pembagian harus .... daripada pembagi.|Lebih besar|Sama besar|Lebih kecil|Tidak berhubungan|2"],
+mt:"13 : 3=4 sisa 1;16 : 5=3 sisa 1;22 : 4=5 sisa 2;18 : 6=3 sisa 0;25 : 4=6 sisa 1",
+tf:["Pembagian 20 : 4 tidak memiliki sisa.|1","Pada 14 : 4 = 3 sisa 2, angka 2 adalah sisa.|1","Sisa pembagian boleh lebih besar daripada pembagi.|0","17 : 5 = 3 sisa 2.|1","Jika semua benda terbagi habis, sisanya 0.|1"],
+fl:["Hitung 11 : 2 dengan sisa.|5sisa1~5r1","Hitung 19 : 4 dengan sisa.|4sisa3~4r3","Hitung 24 : 6 dan tuliskan sisanya.|4sisa0~4~sisa0","Pada 22 : 5 = 4 sisa 2, berapa hasil baginya?|4","Berapa sisa dari 15 : 4?|3~sisa3~3sisa3"]},
+{n:"Menyelesaikan Masalah",i:"🧠",g:"Menentukan perkalian atau pembagian dalam masalah sehari-hari, menulis kalimat matematika, dan memeriksa jawaban.",m:"Menyiapkan bingkisan butuh perkalian. Membagikan barang kepada teman butuh pembagian. Yuk, pilih operasi yang tepat!",
+c:["Baca soal teliti. Cari yang diketahui dan yang ditanyakan.","Perkalian: beberapa kelompok sama banyak, ditanya jumlah semua. 6 kotak × 8 buku = 6 × 8. Pembagian: jumlah dibagi sama banyak. 24 buku untuk 6 anak = 24 : 6.","Tulis kalimat matematika, hitung, tulis jawaban dengan satuan, lalu periksa dengan operasi kebalikannya: 6 × 8 = 48 → 48 : 6 = 8."],
+e:"5 baki, tiap baki 12 gelas: 5 × 12 = 60 gelas. 36 buku dibagi 4 kelompok: 36 : 4 = 9 buku.",s:["7 kantong hadiah, tiap kantong 8 permen. Berapa permen diperlukan?","Diketahui 7 kantong, 8 permen tiap kantong. 7 × 8 = 56. Jadi, diperlukan 56 permen."],
+k:"Satu situasi bisa ditanyakan dua cara: 4 kotak × 6 benda = 24; 24 benda dibagi 4 kotak = 6 benda.",a:"Buat cerita perkalian dan cerita pembagian, lalu tukar dengan temanmu. Minta ia menentukan operasi dan alasannya.",r:"Perkalian untuk jumlah kelompok sama banyak • pembagian untuk membagi sama banyak • pahami cerita dulu • periksa dengan kebalikannya.",
+mc:["Ada 4 kotak berisi 6 pensil setiap kotak. Jumlah pensil adalah ....|10|20|24|26|2","30 kue dibagi sama banyak kepada 5 anak. Setiap anak mendapat ....|5|6|7|8|1","Ada 7 baris kursi, setiap baris 8 kursi. Operasi yang tepat adalah ....|7 + 8|7 × 8|8 : 7|8 − 7|1","24 bola dimasukkan ke 4 keranjang sama banyak. Isi setiap keranjang ....|4|5|6|8|2","Jika 9 × 4 = 36, maka 36 : 9 = ....|3|4|5|9|1"],
+mt:"5 kantong, 3 permen tiap kantong=15;24 buku dibagi 6 anak=4;4 kelompok berisi 7 benda=28;32 kue dibagi 8 piring=4;6 kotak berisi 5 pensil=30",
+tf:["Perkalian dapat digunakan untuk menghitung beberapa kelompok yang sama banyak.|1","Pembagian dapat digunakan untuk membagikan benda sama banyak.|1","Jika 5 × 4 = 20, maka 20 : 5 = 4.|1","Soal cerita tidak perlu diketahui apa yang ditanyakan.|0","Jawaban soal cerita sebaiknya disertai satuan.|1"],
+fl:["Ada 8 kantong berisi 5 kelereng. Berapa seluruh kelereng?|40~40kelereng","36 permen dibagi kepada 6 anak. Berapa permen setiap anak?|6~6permen","Operasi apa yang digunakan untuk menghitung jumlah kelompok yang sama banyak?|perkalian~kali","Ada 45 buku dibagi ke 5 rak sama banyak. Berapa buku setiap rak?|9~9buku","Jika 7 × 6 = 42, tuliskan satu kalimat pembagian yang sesuai.|42:7=6~42:6=7"]},
+{n:"Evaluasi Akhir",i:"🏆",mc:["4 × 6 = ....|20|24|26|28|1","7 × 5 = ....|30|35|40|45|1","3 × 24 = ....|62|68|72|76|2","4 × 17 = ....|58|68|78|88|1","24 : 6 = ....|3|4|5|6|1","35 : 5 = ....|5|6|7|8|2","17 : 4 = ....|3 sisa 5|4 sisa 1|4 sisa 2|5 sisa 1|1","Ada 6 kotak berisi 8 bola. Jumlah bola ....|42|46|48|54|2","28 permen dibagi kepada 4 anak. Setiap anak mendapat ....|6|7|8|9|1","Jika 8 × 5 = 40, maka 40 : 8 = ....|4|5|6|8|1"]}];
+const REC=[2,2,3,4,5,5,6,7,7,5];
+const $=s=>document.querySelector(s);
+let S={};try{S=JSON.parse(localStorage.getItem("mpk3"))||{}}catch(e){}
+S.st=S.st||{};S.best=S.best||{};S.gb=S.gb||{};
+const save=()=>{try{localStorage.setItem("mpk3",JSON.stringify(S))}catch(e){}};
+let V={v:"land"},NAV={};
+const nz=s=>String(s).toLowerCase().replace(/[\s,.]/g,"").replace(/x/g,"×");
+const stars=s=>s>=90?3:s>=70?2:s>0?1:0;
+function beep(f,d){if(S.mute)return;try{const c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(d||.12))}catch(e){}}
+function snd(){$("#snd").textContent=S.mute?"🔇":"🔊"}
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+function rst(){if(confirm("Yakin ingin menghapus semua progres dan nilai?")){S={st:{},best:{},gb:{}};try{localStorage.removeItem("mpk3")}catch(e){}go("dash")}}
+function conf(){for(let i=0;i<30;i++){const e=document.createElement("span");e.className="cf";e.textContent=["🎉","⭐","✨","🎊"][i%4];e.style.left=Math.random()*100+"vw";e.style.animationDelay=Math.random()+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),4200)}}
+const go=(v,o)=>{V=Object.assign({v},o);R()};
+const xp=()=>Object.values(S.best).reduce((a,b)=>a+b,0)+10*Object.values(S.gb).reduce((a,b)=>a+b,0);
+function R(){NAV={};let h="";
+$("#ttl").textContent=V.v=="land"?"":"Matematika Kelas 3 • Perkalian & Pembagian";
+h=({land,dash,mat,game,quiz,res})[V.v]();
+$("#card").innerHTML=h;$("#pb").disabled=!NAV.p;$("#nb").disabled=!NAV.n;snd()}
+function land(){return `<div class=c style="text-align:center;justify-content:center;align-items:center"><div class=hero>🧮</div><h1>Perkalian dan Pembagian</h1><p><b>Bilangan Cacah sampai 1.000</b> • Matematika Kelas 3 SD • Fase B</p><p class=sm style="max-width:40em">🎯 Tujuan: memahami makna perkalian dan pembagian, fakta perkalian, menyimpan, pembagian dengan sisa, dan soal cerita.</p><button class=bt onclick="go('dash')">🚀 MULAI BELAJAR</button><p class=sm>Pengembang: Akhmad Khairiawan, S.Pd.</p></div>`}
+function stt(i){return S.best[i]!=null?"✅ Selesai":S.st[i]?"📖 Sedang Dipelajari":"⚪ Belum Dipelajari"}
+function dash(){const d=Object.keys(S.best).length,p=Math.round(d/8*100),x=xp(),st=Object.values(S.best).reduce((a,b)=>a+stars(b),0);
+return `<div class=c><div><b>Halo, Petualang Matematika! 👋</b> Pilih submateri yang ingin kamu pelajari.</div><div class=row style="justify-content:space-between"><span>⭐ ${st} bintang</span><span>✨ ${x} XP</span><span>🏅 Level ${1+Math.floor(x/300)}</span><span>📈 ${p}%</span></div><div class=bar><i style="width:${p}%"></i></div><div class=grid>${SUB.map((u,i)=>`<div class=cd><div class=e>${u.i}</div><b>${i<7?(i+1)+". ":""}${u.n}</b><small>${stt(i)}</small><div class=row>${i<7?`<button onclick="go('mat',{s:${i},p:0})">Belajar</button><button onclick="startGame(${i})">Game</button>`:""}<button onclick="startQuiz(${i})">Latihan</button></div></div>`).join("")}</div></div>`}
+function mat(){const u=SUB[V.s],s=V.s;S.st[s]=1;save();
+const P=[`<h2>${u.i} ${u.n}</h2><h3>🎯 Tujuan Pembelajaran</h3><p>${u.g}</p><h3>🌟 Ayo, Mulai Belajar!</h3><div class=inf>${u.m}</div>`,
+`<h2>📖 Memahami Materi</h2>${u.c.map(x=>`<div class=inf>${x}</div>`).join("")}`,
+`<h2>🏠 Contoh dan Soal</h2><div class=inf>${u.e}</div><div class=inf><b>Contoh soal:</b> ${u.s[0]}<br><button class=bt2 onclick="this.nextElementSibling.hidden=false;this.hidden=true">👀 Lihat Penyelesaian</button><b hidden>${u.s[1]}</b></div>`,
+`<h2>💡 Tahukah Kamu?</h2><div class=inf>${u.k}</div><h3>🧪 Aktivitas</h3><p>${u.a}</p><h3>⭐ Rangkuman</h3><div class=inf>${u.r}</div><div class=row><button class=bt onclick="startGame(${s})">🎮 Main Game</button><button class=bt onclick="startQuiz(${s})">📝 Latihan</button></div>`];
+if(V.p>0)NAV.p=()=>{V.p--;R()};if(V.p<P.length-1)NAV.n=()=>{V.p++;R()};
+return `<div class=c>${P[V.p]}<div class=dots style="margin-top:auto">Halaman ${V.p+1}/${P.length}</div></div>`}
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function gen(s){const o=[];for(let n=0;n<5;n++){let q,a,t=s==6?(n%2?4:0):s,w;
+if(t==0){let x=r(2,6),y=r(2,6);q=x+" × "+y+" = ?";a=x*y}
+else if(t==1){let x=[0,1,2,5,10][r(0,4)],y=r(1,9);q=x+" × "+y+" = ?";a=x*y}
+else if(t==2){let x=r(2,4),d=r(1,Math.floor(9/x)),y=r(1,3)*10+d;q=x+" × "+y+" = ?";a=x*y}
+else if(t==3){let x=r(3,6),y=r(1,3)*10+r(5,9);q=x+" × "+y+" = ?";a=x*y}
+else if(t==4){let b=r(2,9),z=r(2,9);q=b*z+" : "+b+" = ?";a=z}
+else{let b=r(3,6),z=r(2,6),m=r(1,b-1);q=(b*z+m)+" : "+b+" = ?";a=z+" sisa "+m;w=[(z+1)+" sisa "+m,z+" sisa "+(m+b),(z-1)+" sisa "+m]}
+let op=w||[];if(!w){const sset=new Set([a]);[1,-1,10,2,-2,-10].forEach(k=>{if(sset.size<4&&a+k>=0)sset.add(a+k)});op=[...sset].slice(1)}
+op=[a,...op.slice(0,3)].sort(()=>Math.random()-.5);o.push({q,o:op.map(String),a:op.indexOf(a)})}return o}
+function startGame(s){go("game",{s,n:0,sc:0,qs:gen(s),a:null})}
+function game(){const s=V.s;if(V.n>=5){S.gb[s]=Math.max(S.gb[s]||0,V.sc);save();if(V.sc>=4)setTimeout(conf,100);
+return `<div class=c style="text-align:center;justify-content:center;align-items:center"><div class=hero>${V.sc>=4?"🏆":"💪"}</div><h2>Skor: ${V.sc}/5 ${"⭐".repeat(Math.max(1,Math.ceil(V.sc*3/5)))}</h2><p>${V.sc>=4?"Hebat sekali!":"Bagus! Ayo coba lagi, kamu pasti bisa!"}</p><div class=row><button class=bt onclick="startGame(${s})">🔁 Ulangi</button><button class=bt onclick="startQuiz(${s})">📝 Latihan</button><button class=bt onclick="go('dash')">📚 Dashboard</button></div></div>`}
+const q=V.qs[V.n],A=V.a;
+return `<div class=c><h2>🎮 Cepat Tepat • ${SUB[s].n}</h2><div class=bar><i style="width:${V.n*20}%"></i></div><div class=sm>Petunjuk: pilih jawaban yang benar. Soal ${V.n+1}/5 • Skor ${V.sc}</div><div class=q style="font-size:2em;text-align:center">${q.q}</div>${q.o.map((x,i)=>`<button class="op ${A!=null?(i==q.a?"ok":i==A?"bad":""):""}" ${A!=null?"disabled":""} onclick="gpick(${i})">${x}</button>`).join("")}${A!=null?`<div class=inf>${A==q.a?"🎉 Benar! Kamu hebat!":"💛 Belum tepat, jawabannya "+q.o[q.a]+". Semangat!"}</div><button class=bt onclick="V.n++;V.a=null;R()">Lanjut ➡</button>`:""}</div>`}
+function gpick(i){const q=V.qs[V.n];V.a=i;if(i==q.a){V.sc++;beep(800)}else beep(250,.25);R()}
+const QS=id=>{const d=SUB[id],o=[];d.mc.forEach(s=>{const x=s.split("|");o.push({t:"mc",q:x[0],o:x.slice(1,5),a:+x[5]})});
+if(d.mt)o.push({t:"mt",q:"Jodohkan pernyataan dengan jawaban yang tepat.",p:d.mt.split(";").map(x=>x.split("=")),n:5});
+(d.tf||[]).forEach(s=>{const x=s.split("|");o.push({t:"tf",q:x[0]+" (Benar atau Salah?)",o:["Benar","Salah"],a:x[1]=="1"?0:1})});
+(d.fl||[]).forEach(s=>{const x=s.split("|");o.push({t:"fill",q:x[0],k:x[1].split("~")})});return o};
+const pts=q=>q.t=="mt"?5:1;
+function chk(q,a){if(a==null||a==="")return 0;if(q.t=="mc"||q.t=="tf")return a===q.a?1:0;
+if(q.t=="fill")return q.k.some(k=>k[0]=="*"?nz(a).includes(nz(k.slice(1))):nz(a)==nz(k))?1:0;
+return q.p.filter((p,j)=>a[j]==p[1]).length}
+function startQuiz(id){go("quiz",{id,i:0,ans:[],t0:Date.now(),rev:0})}
+function ansd(q,a){return a!=null&&a!==""&&(q.t!="mt"||a.filter(x=>x).length>0)}
+function quiz(){const qs=QS(V.id),q=qs[V.i],a=V.ans[V.i],n=qs.length,rv=V.rev,last=V.i==n-1;
+if(V.i>0)NAV.p=()=>{V.i--;R()};if(!last)NAV.n=()=>{V.i++;R()};
+const dn=qs.filter((x,j)=>ansd(x,V.ans[j])).length;
+const dots=qs.map((x,j)=>{const c=rv?(chk(x,V.ans[j])==pts(x)?"ok":"bad"):ansd(x,V.ans[j])?"dn":"";return `<span class="dot ${c} ${j==V.i?"cur":""}" onclick="V.i=${j};R()">${j+1}</span>`}).join("");
+let b="";
+if(q.t=="mc"||q.t=="tf")b=q.o.map((x,i)=>`<button class="op ${rv?(i==q.a?"ok":i==a?"bad":""):a===i?"sel":""}" ${rv?"disabled":""} onclick="pk(${i})">${x}</button>`).join("");
+else if(q.t=="fill")b=`<input class=in ${rv?"disabled":""} value="${(a||"").replace(/"/g,"&quot;")}" placeholder="Tulis jawabanmu" oninput="V.ans[V.i]=this.value">`+(rv?`<div class=inf>${chk(q,a)?"✅ Benar!":"💛 Kunci: "+q.k[0].replace("*","(menyebut 4 × 8 = 32)")}</div>`:"");
+else{const ops=[...new Set(q.p.map(x=>x[1]))].sort((x,y)=>x.localeCompare(y,"id",{numeric:true}));
+b=q.p.map((p,j)=>`<div class=mr><span>${p[0]}</span><select ${rv?"disabled":""} onchange="(V.ans[V.i]=V.ans[V.i]||[])[${j}]=this.value;beep(500)"><option value="">Pilih...</option>${ops.map(o=>`<option ${a&&a[j]==o?"selected":""}>${o}</option>`).join("")}</select>${rv?(a&&a[j]==p[1]?"✅":"💛 "+p[1]):""}</div>`).join("")}
+return `<div class=c><div class=row style="justify-content:space-between"><b>📝 ${SUB[V.id].n}</b><span class=sm>${rv?"Pembahasan":dn+"/"+n+" terjawab"}</span></div><div class=bar><i style="width:${(V.i+1)/n*100}%"></i></div><div class=dots>${dots}</div><div class=q>${V.i+1}. ${q.q}</div>${b}${last?`<button class=bt style="margin-top:auto" onclick="${rv?"go('dash')":"submit()"}">${rv?"📚 Selesai":"✅ Kumpulkan Jawaban"}</button>`:""}</div>`}
+function pk(i){V.ans[V.i]=i;beep(600);R()}
+function submit(){const qs=QS(V.id);if(qs.some((q,j)=>!ansd(q,V.ans[j]))&&!confirm("Masih ada soal yang belum dijawab. Tetap kumpulkan?"))return;
+let c=0,t=0,w=[];qs.forEach((q,j)=>{const k=chk(q,V.ans[j]);c+=k;t+=pts(q);if(k<pts(q))w.push(j)});
+const sc=Math.round(c/t*100);S.best[V.id]=Math.max(S.best[V.id]||0,sc);save();
+go("res",{id:V.id,c,t,sc,w,ans:V.ans,sec:Math.round((Date.now()-V.t0)/1000)})}
+function res(){const{id,c,t,sc,w,sec}=V,m=sc>=90?"🥇":sc>=75?"🥈":sc>=60?"🥉":"🌱";if(sc>=75){beep(900,.3);setTimeout(conf,100)}
+let rc="";if(id==7){const s=[...new Set(w.map(j=>REC[j]))];rc=s.length?"📌 Pelajari kembali: "+s.map(x=>SUB[x-1].n).join(", "):"🌟 Semua materi sudah kamu kuasai!"}else rc=sc<70?"📌 Pelajari kembali submateri “"+SUB[id].n+"”.":"🌟 Kamu sudah menguasai submateri ini!";
+return `<div class=c style="text-align:center;align-items:center;justify-content:center"><div class=hero>${m}</div><h1>Nilai: ${sc}</h1><p>${"⭐".repeat(stars(sc)||1)} • Benar ${c} • Salah ${t-c} • ${sc}% • ⏱ ${Math.floor(sec/60)}m ${sec%60}d</p><div class=inf>${sc>=75?"Luar biasa! Kamu mendapat lencana “Jagoan Hitung” 🏅":sc>=60?"Bagus! Sedikit lagi kamu pasti bisa. Ayo lihat pembahasannya.":"Tidak apa-apa, belajar itu proses. Baca pembahasan lalu coba lagi ya! 💪"}</div><div class=inf>${rc}</div><div class=row><button class=bt onclick="go('quiz',{id:${id},i:0,ans:V.ans,rev:1,t0:0})">🔍 Pembahasan</button><button class=bt onclick="startQuiz(${id})">🔁 Ulangi</button><button class=bt onclick="go('dash')">📚 Dashboard</button></div></div>`}
+R();
+</script></body></html>
